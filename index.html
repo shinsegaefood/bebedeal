@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>베베딜 - 육아/식품 핫딜 가격비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root{--bg-primary:#0F0F12;--bg-secondary:#1A1A22;--bg-card:#22222E;--bg-hover:#2A2A38;--accent-hot:#FF3B5C;--accent-warm:#FF8A3D;--accent-gold:#FFD23F;--accent-mint:#00E5A0;--accent-sky:#4DC9F6;--accent-purple:#A855F7;--accent-baby:#FF8AAE;--accent-food:#FF8A3D;--text-primary:#F0F0F5;--text-secondary:#9999AA;--text-muted:#666677;--border:#2E2E3E;--radius:14px;--shadow:0 4px 24px rgba(0,0,0,0.4)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--text-muted);border-radius:3px}
+
+.lock-screen{position:fixed;inset:0;z-index:9999;background:var(--bg-primary);display:flex;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+.lock-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.lock-bg{position:absolute;inset:0;overflow:hidden}
+.lock-bg .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.15;animation:float 8s ease-in-out infinite}
+.lock-bg .orb1{width:400px;height:400px;background:var(--accent-hot);top:-100px;left:-100px}
+.lock-bg .orb2{width:350px;height:350px;background:var(--accent-warm);bottom:-80px;right:-80px;animation-delay:2s}
+.lock-bg .orb3{width:300px;height:300px;background:var(--accent-purple);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:4s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(20px,-30px) scale(1.05)}50%{transform:translate(-10px,20px) scale(.95)}75%{transform:translate(15px,10px) scale(1.02)}}
+.lock-card{position:relative;z-index:1;background:rgba(34,34,46,0.8);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:24px;padding:48px 44px;width:420px;max-width:90vw;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lock-logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
+.lock-logo-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--accent-hot),var(--accent-warm));border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 8px 24px rgba(255,59,92,.25)}
+.lock-logo-text{font-family:'Black Han Sans',sans-serif;font-size:36px;background:linear-gradient(135deg,var(--accent-hot),var(--accent-warm));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lock-subtitle{font-size:14px;color:var(--text-muted);margin-bottom:36px}
+.lock-input-wrap{position:relative;margin-bottom:16px}
+.lock-input{width:100%;padding:14px 50px 14px 20px;border-radius:14px;border:2px solid var(--border);background:var(--bg-secondary);color:var(--text-primary);font-size:16px;font-family:inherit;outline:none;transition:border-color .2s;letter-spacing:2px}
+.lock-input:focus{border-color:var(--accent-hot)}
+.lock-input::placeholder{color:var(--text-muted);letter-spacing:0}
+.lock-input.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lock-toggle-pw{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:18px}
+.lock-btn{width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--accent-hot),var(--accent-warm));color:white;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;box-shadow:0 4px 16px rgba(255,59,92,.25)}
+.lock-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(255,59,92,.35)}
+.lock-error{font-size:13px;color:var(--accent-hot);margin-top:12px;min-height:20px}
+.app{transition:filter .3s}.app.locked{filter:blur(8px);pointer-events:none;user-select:none}
+
+.header{position:sticky;top:0;z-index:100;background:rgba(15,15,18,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px}
+.header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent-hot),var(--accent-warm));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-family:'Black Han Sans',sans-serif;font-size:24px;background:linear-gradient(135deg,var(--accent-hot),var(--accent-warm));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:11px;color:var(--text-muted);margin-left:2px}
+.search-box{display:flex;align-items:center;background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:0 16px;width:400px;height:40px;transition:border-color .2s}
+.search-box:focus-within{border-color:var(--accent-hot)}
+.search-box input{flex:1;background:none;border:none;outline:none;color:var(--text-primary);font-size:14px;font-family:inherit}
+.search-box input::placeholder{color:var(--text-muted)}
+.search-icon{color:var(--text-muted);margin-right:8px}
+.header-actions{display:flex;align-items:center;gap:12px}
+.btn-alarm{position:relative;width:38px;height:38px;border-radius:10px;background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s}
+.btn-alarm:hover{background:var(--bg-hover);color:var(--text-primary)}
+.alarm-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--accent-hot);border-radius:50%;border:2px solid var(--bg-primary)}
+.category-switch-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:0 24px}
+.category-switch-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:6px;height:56px}
+.cat-switch{display:flex;align-items:center;gap:10px;padding:10px 28px;border-radius:12px;cursor:pointer;transition:all .25s;border:2px solid transparent;user-select:none}
+.cat-switch .cs-emoji{font-size:22px;transition:transform .25s}
+.cat-switch .cs-label{font-size:15px;font-weight:700;color:var(--text-muted);transition:color .25s}
+.cat-switch .cs-count{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--bg-hover);color:var(--text-muted);transition:all .25s}
+.cat-switch:hover{background:var(--bg-hover)}.cat-switch:hover .cs-label{color:var(--text-secondary)}
+.cat-switch.active-baby{background:rgba(255,138,174,0.08);border-color:rgba(255,138,174,0.3)}
+.cat-switch.active-baby .cs-label{color:var(--accent-baby)}.cat-switch.active-baby .cs-count{background:rgba(255,138,174,0.15);color:var(--accent-baby)}.cat-switch.active-baby .cs-emoji{transform:scale(1.15)}
+.cat-switch.active-food{background:rgba(255,138,61,0.08);border-color:rgba(255,138,61,0.3)}
+.cat-switch.active-food .cs-label{color:var(--accent-food)}.cat-switch.active-food .cs-count{background:rgba(255,138,61,0.15);color:var(--accent-food)}.cat-switch.active-food .cs-emoji{transform:scale(1.15)}
+.cat-switch-divider{width:1px;height:28px;background:var(--border);margin:0 6px}
+.stats-banner{background:linear-gradient(135deg,rgba(255,59,92,0.06),rgba(255,138,61,0.06));border-bottom:1px solid var(--border);padding:10px 24px}
+.stats-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:28px;font-size:13px}
+.stat-item{display:flex;align-items:center;gap:6px;color:var(--text-secondary)}
+.stat-value{font-weight:700;color:var(--accent-gold)}
+.live-dot{width:8px;height:8px;background:var(--accent-mint);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.main{max-width:1400px;margin:0 auto;padding:24px;display:flex;gap:24px}
+.sidebar{width:220px;flex-shrink:0}
+.sidebar-section{margin-bottom:24px}
+.sidebar-title{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;padding-left:4px}
+.sub-cat-list{display:flex;flex-direction:column;gap:2px}
+.sub-cat-item{font-size:13px;color:var(--text-muted);padding:9px 14px;border-radius:10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:space-between}
+.sub-cat-item:hover{background:var(--bg-secondary);color:var(--text-secondary)}
+.sub-cat-item.active{font-weight:600}
+.sub-cat-item.active.baby-active{background:rgba(255,138,174,0.1);color:var(--accent-baby)}
+.sub-cat-item.active.food-active{background:rgba(255,138,61,0.1);color:var(--accent-food)}
+.sub-cat-count{font-size:11px;padding:1px 7px;border-radius:10px;background:var(--bg-hover);color:var(--text-muted)}
+.sub-cat-item.active.baby-active .sub-cat-count{background:rgba(255,138,174,0.15);color:var(--accent-baby)}
+.sub-cat-item.active.food-active .sub-cat-count{background:rgba(255,138,61,0.15);color:var(--accent-food)}
+.source-list{display:flex;flex-wrap:wrap;gap:6px}
+.source-tag{font-size:11px;padding:5px 10px;border-radius:20px;background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.source-tag:hover{border-color:var(--text-muted);color:var(--text-secondary)}
+.source-tag.active{border-color:var(--accent-sky);color:var(--accent-sky);background:rgba(77,201,246,0.08)}
+.content{flex:1;min-width:0}
+.current-cat-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.current-cat-emoji{font-size:28px}
+.current-cat-name{font-size:20px;font-weight:800}
+.current-cat-name.baby-color{color:var(--accent-baby)}.current-cat-name.food-color{color:var(--accent-food)}
+.current-cat-desc{font-size:13px;color:var(--text-muted);margin-left:auto}
+.sort-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sort-options{display:flex;gap:2px;background:var(--bg-secondary);border-radius:10px;padding:3px}
+.sort-btn{font-size:12px;padding:6px 14px;border-radius:8px;border:none;background:none;color:var(--text-muted);cursor:pointer;font-family:inherit;font-weight:500;transition:all .15s}
+.sort-btn:hover{color:var(--text-secondary)}
+.sort-btn.active{background:var(--bg-card);color:var(--text-primary);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.result-count{font-size:13px;color:var(--text-muted)}.result-count strong{color:var(--accent-gold)}
+.deals-grid{display:flex;flex-direction:column;gap:12px}
+.deal-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;gap:18px;transition:all .2s;cursor:pointer;position:relative;overflow:hidden}
+.deal-card:hover{border-color:var(--text-muted);transform:translateY(-1px);box-shadow:var(--shadow)}
+.deal-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent-hot)}
+.deal-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.deal-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.deal-source{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;background:rgba(77,201,246,0.1);color:var(--accent-sky)}
+.deal-cat{font-size:11px;color:var(--text-muted);padding:2px 8px;border-radius:4px;background:var(--bg-secondary)}
+.deal-time{font-size:11px;color:var(--text-muted);margin-left:auto}
+.deal-title{font-size:15px;font-weight:600;line-height:1.4;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.deal-prices{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.price-current{font-size:22px;font-weight:900;color:var(--accent-hot)}
+.price-original{font-size:14px;color:var(--text-muted);text-decoration:line-through}
+.discount-rate{font-size:14px;font-weight:800;color:var(--accent-warm)}
+.deal-meta{display:flex;align-items:center;gap:12px;margin-top:auto}
+.meta-item{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted)}
+.deal-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;min-width:90px}
+.btn-go{padding:8px 18px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent-hot),var(--accent-warm));color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;text-decoration:none}
+.btn-go:hover{transform:scale(1.05);box-shadow:0 4px 16px rgba(255,59,92,.3)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.empty-state .emoji{font-size:48px;margin-bottom:16px}
+.empty-state .msg{font-size:15px;line-height:1.6}
+.loading-state{text-align:center;padding:40px;color:var(--text-muted)}
+.loading-state .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent-hot);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.trending-panel{width:280px;flex-shrink:0}
+.trending-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.trending-title{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border-bottom:none}
+.stat-label{font-size:13px;color:var(--text-secondary)}
+.stat-val{font-size:13px;font-weight:700;color:var(--accent-gold)}
+.src-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.src-item:last-child{border-bottom:none}
+.src-name{flex:1;font-size:13px;color:var(--text-secondary)}
+.src-count{font-size:12px;font-weight:700;color:var(--accent-sky);background:rgba(77,201,246,0.08);padding:2px 8px;border-radius:8px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1200px){.trending-panel{display:none}}
+@media(max-width:900px){.sidebar{display:none}.main{padding:16px}.search-box{width:240px}}
+@media(max-width:600px){.search-box{display:none}.deal-card{flex-direction:column}.deal-right{flex-direction:row;width:100%}.cat-switch{padding:8px 14px}.cat-switch .cs-label{font-size:13px}.lock-card{padding:36px 28px}}
+</style>
+</head>
+<body>
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-bg"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+  <div class="lock-card">
+    <div class="lock-logo"><div class="lock-logo-icon">🔥</div><span class="lock-logo-text">베베딜</span></div>
+    <p class="lock-subtitle">육아/식품 핫딜 가격비교 대시보드</p>
+    <div class="lock-input-wrap">
+      <input type="password" class="lock-input" id="pwInput" placeholder="비밀번호를 입력하세요" autocomplete="off">
+      <button class="lock-toggle-pw" id="togglePw" type="button">👁️</button>
+    </div>
+    <button class="lock-btn" id="loginBtn">입장하기</button>
+    <div class="lock-error" id="lockError"></div>
+  </div>
+</div>
+
+<div class="app locked" id="app">
+<header class="header"><div class="header-inner">
+<div class="logo"><div class="logo-icon">🔥</div><div><span class="logo-text">베베딜</span><span class="logo-sub">LIVE</span></div></div>
+<div class="search-box"><span class="search-icon">🔍</span><input type="text" placeholder="핫딜 검색 (예: 유모차, 라면, 기저귀)" id="searchInput"></div>
+<div class="header-actions"><button class="btn-alarm" onclick="fetchDeals()" title="새로고침">🔄</button><button class="btn-alarm" title="알림">🔔<span class="alarm-dot"></span></button></div>
+</div></header>
+
+<div class="category-switch-bar"><div class="category-switch-inner">
+<div class="cat-switch active-baby" id="switchBaby"><span class="cs-emoji">👶</span><span class="cs-label">육아용품</span><span class="cs-count" id="babyCount">0</span></div>
+<div class="cat-switch-divider"></div>
+<div class="cat-switch" id="switchFood"><span class="cs-emoji">🍲</span><span class="cs-label">식품</span><span class="cs-count" id="foodCount">0</span></div>
+</div></div>
+
+<div class="stats-banner"><div class="stats-inner">
+<span class="live-dot"></span>
+<div class="stat-item">오늘 수집 핫딜 <span class="stat-value" id="statToday">-</span>건</div>
+<div class="stat-item">전체 <span class="stat-value" id="statTotal">-</span>건</div>
+<div class="stat-item">평균 할인율 <span class="stat-value" id="statDiscount">-%</span></div>
+</div></div>
+
+<main class="main">
+<aside class="sidebar">
+<div class="sidebar-section"><div class="sidebar-title">세부 카테고리</div><div class="sub-cat-list" id="subCatList"></div></div>
+<div class="sidebar-section"><div class="sidebar-title">출처</div>
+<div class="source-list" id="sourceList">
+<span class="source-tag active" data-src="">전체</span>
+<span class="source-tag" data-src="ppomppu">뽐뿌</span>
+<span class="source-tag" data-src="fmkorea">펨코</span>
+<span class="source-tag" data-src="quasarzone">퀘사이존</span>
+<span class="source-tag" data-src="aliexpress">알리</span>
+<span class="source-tag" data-src="naver">네이버쇼핑</span>
+<span class="source-tag" data-src="coupang">쿠팡</span>
+</div></div>
+</aside>
+
+<section class="content">
+<div class="current-cat-header">
+<span class="current-cat-emoji" id="catEmoji">👶</span>
+<span class="current-cat-name baby-color" id="catName">육아용품</span>
+<span class="current-cat-desc" id="catDesc">실시간 크롤링 데이터</span>
+</div>
+<div class="sort-bar">
+<div class="sort-options">
+<button class="sort-btn active" data-sort="latest">최신순</button>
+<button class="sort-btn" data-sort="discount">할인율순</button>
+<button class="sort-btn" data-sort="price_low">낮은가격순</button>
+<button class="sort-btn" data-sort="popular">인기순</button>
+</div>
+<div class="result-count" id="resultCount">로딩 중...</div>
+</div>
+<div class="deals-grid" id="dealsGrid"><div class="loading-state"><div class="spinner"></div>핫딜 불러오는 중...</div></div>
+<div style="text-align:center;margin-top:20px">
+  <button id="loadMore" style="display:none;padding:12px 32px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);font-size:14px;cursor:pointer;font-family:inherit;transition:all .2s" onmouseover="this.style.borderColor='var(--accent-hot)'" onmouseout="this.style.borderColor='var(--border)'">더 보기</button>
+</div>
+</section>
+
+<aside class="trending-panel">
+<div class="stat-card">
+<div class="trending-title">📊 수집 현황</div>
+<div id="statsPanel">로딩 중...</div>
+</div>
+<div class="trending-card">
+<div class="trending-title">🏪 출처별 현황</div>
+<div id="sourcesPanel">로딩 중...</div>
+</div>
+</aside>
+</main>
+</div>
+
+<script>
+// ==============================
+// 🔧 설정
+// ==============================
+const API = "https://web-production-3a2b1.up.railway.app";
+const PASSWORD = "1214";
+const REFRESH_INTERVAL = 60000; // 1분마다 자동 새로고침
+
+// ==============================
+// 상태
+// ==============================
+let currentDomain = "baby";
+let currentCategory = "";
+let currentSource = "";
+let currentSort = "latest";
+let currentPage = 1;
+let currentSearch = "";
+let totalPages = 1;
+
+// ==============================
+// 잠금
+// ==============================
+const lockScreen=document.getElementById("lockScreen"),appEl=document.getElementById("app"),pwInput=document.getElementById("pwInput");
+let attempts=0;
+function unlock(){
+  if(pwInput.value===PASSWORD){lockScreen.classList.add("hidden");appEl.classList.remove("locked");try{sessionStorage.setItem("bb","1")}catch(e){}fetchAll()}
+  else{attempts++;pwInput.classList.add("shake");setTimeout(()=>pwInput.classList.remove("shake"),400);
+    document.getElementById("lockError").textContent=attempts>=5?"잠시 후 다시 시도해주세요":`비밀번호가 틀렸습니다 (${attempts}/5)`;
+    if(attempts>=5){pwInput.disabled=true;setTimeout(()=>{attempts=0;pwInput.disabled=false;document.getElementById("lockError").textContent=""},30000)}
+    pwInput.value="";pwInput.focus()}
+}
+document.getElementById("loginBtn").addEventListener("click",unlock);
+pwInput.addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+document.getElementById("togglePw").addEventListener("click",()=>{const p=pwInput.type==="password";pwInput.type=p?"text":"password";document.getElementById("togglePw").textContent=p?"🙈":"👁️"});
+try{if(sessionStorage.getItem("bb")==="1"){lockScreen.classList.add("hidden");appEl.classList.remove("locked");setTimeout(fetchAll,500)}}catch(e){}
+setTimeout(()=>pwInput.focus(),300);
+
+// ==============================
+// API 호출
+// ==============================
+async function api(path){
+  try{const r=await fetch(API+path);return await r.json()}
+  catch(e){console.error("API 오류:",e);return null}
+}
+
+async function fetchAll(){
+  fetchStats();fetchDeals();
+}
+
+async function fetchStats(){
+  const baby=await api("/api/deals/stats?domain=baby");
+  const food=await api("/api/deals/stats?domain=food");
+  const all=await api("/api/deals/stats");
+  if(!all)return;
+  document.getElementById("statToday").textContent=all.today||0;
+  document.getElementById("statTotal").textContent=all.total||0;
+  document.getElementById("statDiscount").textContent=(all.avg_discount||0)+"%";
+  document.getElementById("babyCount").textContent=baby?baby.total:0;
+  document.getElementById("foodCount").textContent=food?food.total:0;
+
+  // 통계 패널
+  document.getElementById("statsPanel").innerHTML=`
+    <div class="stat-row"><span class="stat-label">전체 핫딜</span><span class="stat-val">${all.total||0}건</span></div>
+    <div class="stat-row"><span class="stat-label">오늘 수집</span><span class="stat-val">${all.today||0}건</span></div>
+    <div class="stat-row"><span class="stat-label">평균 할인율</span><span class="stat-val">${all.avg_discount||0}%</span></div>
+    <div class="stat-row"><span class="stat-label">육아용품</span><span class="stat-val">${baby?baby.total:0}건</span></div>
+    <div class="stat-row"><span class="stat-label">식품</span><span class="stat-val">${food?food.total:0}건</span></div>
+  `;
+
+  // 소스 패널
+  if(all.sources&&all.sources.length){
+    document.getElementById("sourcesPanel").innerHTML=all.sources.map(s=>
+      `<div class="src-item"><span class="src-name">${s.label||s.key}</span><span class="src-count">${s.count}건</span></div>`
+    ).join("");
+  }
+
+  // 사이드바 카테고리
+  const stats=currentDomain==="baby"?baby:food;
+  if(stats&&stats.categories){
+    const total=stats.total||0;
+    const ac=currentDomain==="baby"?"baby-active":"food-active";
+    let html=`<div class="sub-cat-item ${!currentCategory?'active '+ac:''}" data-cat="">전체<span class="sub-cat-count">${total}</span></div>`;
+    stats.categories.forEach(c=>{
+      html+=`<div class="sub-cat-item ${currentCategory===c.key?'active '+ac:''}" data-cat="${c.key}">${c.label||c.key}<span class="sub-cat-count">${c.count}</span></div>`;
+    });
+    document.getElementById("subCatList").innerHTML=html;
+    document.querySelectorAll(".sub-cat-item").forEach(el=>el.addEventListener("click",()=>{
+      currentCategory=el.dataset.cat;currentPage=1;fetchStats();fetchDeals();
+    }));
+  }
+}
+
+async function fetchDeals(){
+  let url=`/api/deals?domain=${currentDomain}&sort=${currentSort}&page=${currentPage}&limit=20`;
+  if(currentCategory)url+=`&category=${currentCategory}`;
+  if(currentSource)url+=`&source=${currentSource}`;
+  if(currentSearch)url+=`&search=${encodeURIComponent(currentSearch)}`;
+
+  const grid=document.getElementById("dealsGrid");
+  if(currentPage===1)grid.innerHTML='<div class="loading-state"><div class="spinner"></div>핫딜 불러오는 중...</div>';
+
+  const data=await api(url);
+  if(!data||!data.deals){grid.innerHTML='<div class="empty-state"><div class="emoji">⚠️</div><div class="msg">서버 연결에 실패했습니다.<br>잠시 후 다시 시도해 주세요.</div></div>';return}
+
+  totalPages=data.pages||1;
+  document.getElementById("resultCount").innerHTML=`총 <strong>${data.total||0}</strong>건의 핫딜`;
+
+  if(!data.deals.length){
+    grid.innerHTML='<div class="empty-state"><div class="emoji">🔍</div><div class="msg">아직 수집된 핫딜이 없습니다.<br>15분마다 자동 수집되니 잠시 기다려 주세요!</div></div>';
+    document.getElementById("loadMore").style.display="none";return}
+
+  const html=data.deals.map((d,i)=>{
+    const price=d.price?d.price.toLocaleString()+"원":"가격정보 없음";
+    const orig=d.original_price?`<span class="price-original">${d.original_price.toLocaleString()}원</span>`:"";
+    const disc=d.discount_rate?`<span class="discount-rate">-${d.discount_rate}%</span>`:"";
+    const timeAgo=getTimeAgo(d.crawled_at);
+    const srcColors={"ppomppu":"#FF6B35","fmkorea":"#2DB400","quasarzone":"#6C5CE7","aliexpress":"#E53935","naver":"#03C75A","coupang":"#E31837"};
+    const srcColor=srcColors[d.source]||"var(--accent-sky)";
+    return `<div class="deal-card" style="animation:fadeUp .4s ease both;animation-delay:${i*.04}s" onclick="window.open('${d.url}','_blank')">
+      <div class="deal-info">
+        <div class="deal-top">
+          <span class="deal-source" style="background:${srcColor}22;color:${srcColor}">${d.source_label||d.source}</span>
+          ${d.category_label?`<span class="deal-cat">${d.category_label}</span>`:""}
+          <span class="deal-time">${timeAgo}</span>
+        </div>
+        <div class="deal-title">${d.title}</div>
+        <div class="deal-prices">
+          <span class="price-current">${price}</span>${orig}${disc}
+        </div>
+        <div class="deal-meta">
+          ${d.comments?`<span class="meta-item">💬 ${d.comments}</span>`:""}
+          ${d.likes?`<span class="meta-item">❤️ ${d.likes}</span>`:""}
+          ${d.views?`<span class="meta-item">👁️ ${d.views}</span>`:""}
+        </div>
+      </div>
+      <div class="deal-right">
+        <a class="btn-go" href="${d.url}" target="_blank" onclick="event.stopPropagation()">바로가기 →</a>
+      </div>
+    </div>`}).join("");
+
+  if(currentPage===1)grid.innerHTML=html;
+  else grid.insertAdjacentHTML("beforeend",html);
+
+  const btn=document.getElementById("loadMore");
+  btn.style.display=currentPage<totalPages?"inline-block":"none";
+}
+
+function getTimeAgo(dateStr){
+  if(!dateStr)return "";
+  const d=new Date(dateStr+"Z"),now=new Date();
+  const diff=Math.floor((now-d)/1000);
+  if(diff<60)return "방금 전";if(diff<3600)return Math.floor(diff/60)+"분 전";
+  if(diff<86400)return Math.floor(diff/3600)+"시간 전";return Math.floor(diff/86400)+"일 전";
+}
+
+// ==============================
+// 이벤트
+// ==============================
+document.getElementById("switchBaby").addEventListener("click",()=>{
+  currentDomain="baby";currentCategory="";currentPage=1;
+  document.getElementById("switchBaby").className="cat-switch active-baby";
+  document.getElementById("switchFood").className="cat-switch";
+  document.getElementById("catEmoji").textContent="👶";
+  const n=document.getElementById("catName");n.textContent="육아용품";n.className="current-cat-name baby-color";
+  fetchAll();
+});
+document.getElementById("switchFood").addEventListener("click",()=>{
+  currentDomain="food";currentCategory="";currentPage=1;
+  document.getElementById("switchFood").className="cat-switch active-food";
+  document.getElementById("switchBaby").className="cat-switch";
+  document.getElementById("catEmoji").textContent="🍲";
+  const n=document.getElementById("catName");n.textContent="식품";n.className="current-cat-name food-color";
+  fetchAll();
+});
+document.querySelectorAll(".sort-btn").forEach(el=>el.addEventListener("click",()=>{
+  document.querySelectorAll(".sort-btn").forEach(s=>s.classList.remove("active"));
+  el.classList.add("active");currentSort=el.dataset.sort;currentPage=1;fetchDeals();
+}));
+document.querySelectorAll(".source-tag").forEach(el=>el.addEventListener("click",()=>{
+  document.querySelectorAll(".source-tag").forEach(s=>s.classList.remove("active"));
+  el.classList.add("active");currentSource=el.dataset.src;currentPage=1;fetchDeals();
+}));
+document.getElementById("searchInput").addEventListener("input",function(){
+  currentSearch=this.value;currentPage=1;clearTimeout(this._t);this._t=setTimeout(fetchDeals,400);
+});
+document.getElementById("loadMore").addEventListener("click",()=>{currentPage++;fetchDeals()});
+
+// 자동 새로고침
+setInterval(()=>{if(!lockScreen.classList.contains("hidden"))return;fetchAll()},REFRESH_INTERVAL);
+</script>
+</body>
+</html>
